@@ -86,7 +86,7 @@ class PomodoroViewModel(application: Application) : BaseViewModel(application)  
     }
 
     fun updateTaskPomodoro(name: String) = viewModelScope.launch {
-        firestore.collection(Constants.TASKSCOLLECTION).whereEqualTo("name", name)
+        firestore.collection(Constants.TASKSCOLLECTION).whereEqualTo("uid", auth.currentUser?.uid).whereEqualTo("name", name)
             .get().addOnSuccessListener { documents ->
                 for (document in documents) {
                     viewModelScope.launch {

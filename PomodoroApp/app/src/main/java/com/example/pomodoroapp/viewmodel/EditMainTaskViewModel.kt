@@ -24,7 +24,7 @@ class EditMainTaskViewModel  (application: Application) : BaseViewModel(applicat
 
 
     fun updateTask(newName: String, newDescription: String) = viewModelScope.launch {
-        firestore.collection(Constants.TASKSCOLLECTION).whereEqualTo("name", taskNameOld)
+        firestore.collection(Constants.TASKSCOLLECTION).whereEqualTo("uid", auth.currentUser?.uid).whereEqualTo("name", taskNameOld)
             .get().addOnSuccessListener { documents ->
                 for (document in documents) {
                     firestore.collection(Constants.TASKSCOLLECTION).document(document.id).update("name",newName)
@@ -41,7 +41,7 @@ class EditMainTaskViewModel  (application: Application) : BaseViewModel(applicat
     }
 
     fun deleteTask(name: String){
-        firestore.collection(Constants.TASKSCOLLECTION).whereEqualTo("name", name)
+        firestore.collection(Constants.TASKSCOLLECTION).whereEqualTo("uid", auth.currentUser?.uid).whereEqualTo("name", name)
             .get().addOnSuccessListener { documents ->
                 for (document in documents) {
                     document.reference.delete()
@@ -53,7 +53,7 @@ class EditMainTaskViewModel  (application: Application) : BaseViewModel(applicat
     }
 
     fun getTaskInfo(name: String) = viewModelScope.launch  {
-        firestore.collection(Constants.TASKSCOLLECTION).whereEqualTo("name", name)
+        firestore.collection(Constants.TASKSCOLLECTION).whereEqualTo("uid", auth.currentUser?.uid).whereEqualTo("name", name)
             .get().addOnSuccessListener { documents ->
                 for (document in documents) {
                     firestore.collection(Constants.TASKSCOLLECTION).document(document.id).get().addOnSuccessListener { documentSnapshot ->

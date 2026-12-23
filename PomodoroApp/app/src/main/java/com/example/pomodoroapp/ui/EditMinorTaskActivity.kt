@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.example.pomodoroapp.R
 import com.example.pomodoroapp.model.MinorTask
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.android.synthetic.main.activity_edit_minor_task.*
 
@@ -46,8 +47,9 @@ class EditMinorTaskActivity: AppCompatActivity() {
 
 
         val db = FirebaseFirestore.getInstance()
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
         changeMinorTask.setOnClickListener{
-            db.collection("minorTasks").whereEqualTo("name", intent.getStringExtra("taskName"))
+            db.collection("minorTasks").whereEqualTo("uid", uid).whereEqualTo("name", intent.getStringExtra("taskName"))
                 .get().addOnSuccessListener { documents ->
                     for (document in documents) {
                         db.collection("minorTasks").document(document.id).update("name",etText_minor_task.text.toString())
@@ -61,7 +63,7 @@ class EditMinorTaskActivity: AppCompatActivity() {
         }
 
         deleteMinorTask.setOnClickListener{
-            db.collection("minorTasks").whereEqualTo("name", intent.getStringExtra("taskName"))
+            db.collection("minorTasks").whereEqualTo("uid", uid).whereEqualTo("name", intent.getStringExtra("taskName"))
                 .get().addOnSuccessListener { documents ->
                     for (document in documents) {
                         document.reference.delete()
